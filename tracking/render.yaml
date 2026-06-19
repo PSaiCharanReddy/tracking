@@ -1,0 +1,18 @@
+version: 1.0.0
+type: web
+name: perishline-tracker
+runtime: java
+buildCommand: ./mvnw clean package -DskipTests
+startCommand: java -jar target/tracking-0.0.1-SNAPSHOT.jar
+healthCheckPath: /api/stores
+envVars:
+  - key: SPRING_PROFILE
+    value: production
+  - key: DDL_AUTO
+    value: update
+  - key: H2_CONSOLE_ENABLED
+    value: false
+  - key: DATABASE_DRIVER
+    value: org.postgresql.Driver
+  - key: DATABASE_PLATFORM
+    value: org.hibernate.dialect.PostgreSQLDialect

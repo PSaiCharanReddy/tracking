@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PerishLine - Inventory Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .header-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .alert-critical { border-left: 5px solid #f44336; }
+        .alert-high { border-left: 5px solid #ff9800; }
+        .alert-medium { border-left: 5px solid #ffc107; }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-critical {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .badge-high {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .badge-medium {
+            background: #fff8e1;
+            color: #ffc107;
+        }
+
+        .badge-accelerating {
+            background: #e8f5e9;
+            color: #4caf50;
+        }
+
+        .badge-stable {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .badge-decelerating {
+            background: #fce4ec;
+            color: #e91e63;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .velocity-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 150px;
+            margin-top: 20px;
+        }
+
+        .velocity-bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 5px;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .store-name {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 11px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>🥗 PerishLine</h1>
+                <div class="header-subtitle">Real-time Perishable Inventory Tracking</div>
+            </div>
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="switchTab('alerts')">Alerts</button>
+                <button class="tab-btn" onclick="switchTab('inventory')">Inventory</button>
+                <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+                <button class="tab-btn" onclick="switchTab('transfers')">Transfers</button>
+            </div>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <div class="stat-value" id="stat-products">-</div>
+                    <div class="stat-label">Across all stores</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Stores</h3>
+                    <div class="stat-value" id="stat-stores">-</div>
+                    <div class="stat-label">Currently tracking</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Critical Alerts</h3>
+                    <div class="stat-value" id="stat-critical">-</div>
+                    <div class="stat-label">Expiring < 12 hours</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Transfers</h3>
+                    <div class="stat-value" id="stat-transfers">-</div>
+                    <div class="stat-label">Recommendations</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚠️ Recent Alerts</h2>
+                    <button class="btn btn-primary" onclick="switchTab('alerts')">View All</button>
+                </div>
+                <div id="dashboard-alerts"></div>
+            </div>
+        </div>
+
+        <!-- Alerts Tab -->
+        <div id="alerts" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚠️ Expiration Alerts</h2>
+                    <button class="btn btn-primary" onclick="loadAlerts()">Refresh</button>
+                </div>
+                <div id="alerts-content"></div>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📦 Current Inventory</h2>
+                    <button class="btn btn-primary" onclick="loadInventory()">Refresh</button>
+                </div>
+                <div id="inventory-content"></div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 Sales Velocity Analytics</h2>
+                    <button class="btn btn-primary" onclick="loadAnalytics()">Refresh</button>
+                </div>
+                <div id="analytics-content"></div>
+            </div>
+        </div>
+
+        <!-- Transfers Tab -->
+        <div id="transfers" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🚚 Transfer Recommendations</h2>
+                    <button class="btn btn-success" onclick="generateRecommendations()">Generate New</button>
+                </div>
+                <div id="transfers-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'alerts') loadAlerts();
+            if (tabName === 'inventory') loadInventory();
+            if (tabName === 'analytics') loadAnalytics();
+            if (tabName === 'transfers') loadTransfers();
+        }
+
+        async function loadDashboard() {
+            try {
+                const [products, stores, alerts] = await Promise.all([
+                    fetch(`${API_BASE}/products`).then(r => r.json()),
+                    fetch(`${API_BASE}/stores`).then(r => r.json()),
+                    fetch(`${API_BASE}/alerts`).then(r => r.json())
+                ]);
+
+                document.getElementById('stat-products').textContent = products.length;
+                document.getElementById('stat-stores').textContent = stores.length;
+                document.getElementById('stat-critical').textContent =
+                    alerts.filter(a => a.severity === 'CRITICAL').length;
+
+                const alertsHtml = alerts.slice(0, 5).map(alert => `
+                    <div class="stat-card alert-${alert.severity.toLowerCase()}">
+                        <h3>${alert.productName} - ${alert.storeName}</h3>
+                        <div style="margin-top: 10px;">
+                            <span class="badge badge-${alert.severity.toLowerCase()}">${alert.severity}</span>
+                            <span style="margin-left: 10px; color: #666;">Expires in ${alert.hoursUntilExpiry}h</span>
+                        </div>
+                        <div style="margin-top: 10px; color: #666; font-size: 13px;">
+                            Qty: ${alert.quantity} | Action: ${alert.recommendedAction.replace(/_/g, ' ')}
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('dashboard-alerts').innerHTML = alertsHtml ||
+                    '<div class="empty-state">No alerts at this time</div>';
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        async function loadAlerts() {
+            document.getElementById('alerts-content').innerHTML = '<div class="loading">Loading alerts...</div>';
+
+            try {
+                const alerts = await fetch(`${API_BASE}/alerts`).then(r => r.json());
+
+                if (alerts.length === 0) {
+                    document.getElementById('alerts-content').innerHTML =
+                        '<div class="empty-state">No expiration alerts</div>';
+                    return;
+                }
+
+                const html = `
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Store</th>
+                                <th>Quantity</th>
+                                <th>Expires In</th>
+                                <th>Severity</th>
+                                <th>Recommended Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${alerts.map(alert => `
+                                <tr>
+                                    <td>${alert.productName}</td>
+                                    <td>${alert.storeName}</td>
+                                    <td>${alert.quantity}</td>
+                                    <td>${alert.hoursUntilExpiry} hours</td>
+                                    <td><span class="badge badge-${alert.severity.toLowerCase()}">${alert.severity}</span></td>
+                                    <td>${alert.recommendedAction.replace(/_/g, ' ')}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('alerts-content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('alerts-content').innerHTML =
+                    '<div class="empty-state">Error loading alerts</div>';
+            }
+        }
+
+        async function loadInventory() {
+            document.getElementById('inventory-content').innerHTML = '<div class="loading">Loading inventory...</div>';
+
+            try {
+                const inventory = await fetch(`${API_BASE}/inventory`).then(r => r.json());
+
+                if (inventory.length === 0) {
+                    document.getElementById('inventory-content').innerHTML =
+                        '<div class="empty-state">No inventory data</div>';
+                    return;
+                }
+
+                const html = `
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Store</th>
+                                <th>Quantity</th>
+                                <th>Manufactured</th>
+                                <th>Expires</th>
+                                <th>Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${inventory.map(item => `
+                                <tr>
+                                    <td>${item.product.name}</td>
+                                    <td>${item.store.name}</td>
+                                    <td><strong>${item.quantity}</strong></td>
+                                    <td>${new Date(item.manufacturedAt).toLocaleDateString()}</td>
+                                    <td>${new Date(item.expiresAt).toLocaleDateString()}</td>
+                                    <td>${new Date(item.receivedAt).toLocaleDateString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('inventory-content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('inventory-content').innerHTML =
+                    '<div class="empty-state">Error loading inventory</div>';
+            }
+        }
+
+        async function loadAnalytics() {
+            document.getElementById('analytics-content').innerHTML = '<div class="loading">Loading analytics...</div>';
+
+            try {
+                const products = await fetch(`${API_BASE}/products`).then(r => r.json());
+
+                if (products.length === 0) {
+                    document.getElementById('analytics-content').innerHTML =
+                        '<div class="empty-state">No products to analyze</div>';
+                    return;
+                }
+
+                const velocities = await fetch(`${API_BASE}/analytics/velocity/product/${products[0].id}`).then(r => r.json());
+
+                const html = `
+                    <h3 style="margin-bottom: 20px;">Sales Velocity for: ${products[0].name}</h3>
+                    <div class="velocity-chart">
+                        ${velocities.map(v => {
+                            const height = (v.averageDailySales / Math.max(...velocities.map(x => x.averageDailySales))) * 100;
+                            return `
+                                <div class="velocity-bar" style="height: ${height}%">
+                                    <div>${v.averageDailySales.toFixed(1)}/day</div>
+                                    <div class="store-name">${v.storeName}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <table class="table" style="margin-top: 30px;">
+                        <thead>
+                            <tr>
+                                <th>Store</th>
+                                <th>Avg Daily Sales</th>
+                                <th>Current Velocity</th>
+                                <th>Trend</th>
+                                <th>Days of Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${velocities.map(v => `
+                                <tr>
+                                    <td>${v.storeName}</td>
+                                    <td>${v.averageDailySales.toFixed(1)}</td>
+                                    <td>${v.currentVelocity.toFixed(1)}</td>
+                                    <td><span class="badge badge-${v.velocityTrend.toLowerCase()}">${v.velocityTrend}</span></td>
+                                    <td>${v.daysOfStock}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('analytics-content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('analytics-content').innerHTML =
+                    '<div class="empty-state">Error loading analytics</div>';
+            }
+        }
+
+        async function loadTransfers() {
+            document.getElementById('transfers-content').innerHTML = '<div class="loading">Loading recommendations...</div>';
+
+            try {
+                const transfers = await fetch(`${API_BASE}/recommendations/pending`).then(r => r.json());
+
+                if (transfers.length === 0) {
+                    document.getElementById('transfers-content').innerHTML =
+                        '<div class="empty-state">No pending transfer recommendations. Click "Generate New" to create recommendations.</div>';
+                    return;
+                }
+
+                const html = `
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>From Store</th>
+                                <th>To Store</th>
+                                <th>Quantity</th>
+                                <th>Urgency</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${transfers.map(t => `
+                                <tr>
+                                    <td>${t.product.name}</td>
+                                    <td>${t.fromStore.name}</td>
+                                    <td>${t.toStore.name}</td>
+                                    <td><strong>${t.recommendedQuantity}</strong></td>
+                                    <td>${t.urgencyScore.toFixed(2)}</td>
+                                    <td style="font-size: 12px; max-width: 300px;">${t.reason}</td>
+                                    <td>
+                                        <button class="btn btn-success" onclick="approveTransfer(${t.id})">Approve</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('transfers-content').innerHTML = html;
+            } catch (error) {
+                document.getElementById('transfers-content').innerHTML =
+                    '<div class="empty-state">Error loading recommendations</div>';
+            }
+        }
+
+        async function generateRecommendations() {
+            document.getElementById('transfers-content').innerHTML = '<div class="loading">Generating recommendations...</div>';
+
+            try {
+                await fetch(`${API_BASE}/recommendations/generate`, { method: 'POST' });
+                loadTransfers();
+            } catch (error) {
+                alert('Error generating recommendations');
+            }
+        }
+
+        async function approveTransfer(id) {
+            if (!confirm('Approve and execute this transfer?')) return;
+
+            try {
+                await fetch(`${API_BASE}/recommendations/${id}/approve`, { method: 'PUT' });
+                await fetch(`${API_BASE}/recommendations/${id}/execute`, { method: 'PUT' });
+                alert('Transfer executed successfully!');
+                loadTransfers();
+                loadDashboard();
+            } catch (error) {
+                alert('Error executing transfer');
+            }
+        }
+
+        // Load dashboard on page load
+        loadDashboard();
+
+        // Refresh dashboard every 30 seconds
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>
